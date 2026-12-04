@@ -20,7 +20,7 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.http import JsonResponse
 from django.urls import include, path
-from rest_framework.authtoken.views import obtain_auth_token
+from rest_framework.authtoken.views import ObtainAuthToken
 
 
 def health(request):
@@ -30,12 +30,22 @@ def health(request):
     return JsonResponse({"ok": True})
 
 
+class LoginView(ObtainAuthToken):
+    """Login da API: POST {"username", "password"} -> {"token": "..."}.
+
+    authentication_classes = [] desliga a SessionAuthentication herdada do
+    DRF só pra esta view: sem isso, se quem chama já tiver um cookie de
+    sessão válido do /admin/ no mesmo navegador, o DRF exige um CSRF token
+    que o login nunca envia, e a requisição cai com 403 mesmo com usuário e
+    senha certos."""
+
+    authentication_classes = []
+
+
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/health/", health, name="api-health"),
-    # Login da API: POST {"username", "password"} -> {"token": "..."}.
-    # O app do peão loga uma vez e guarda esse token pras próximas chamadas.
-    path("api/auth-token/", obtain_auth_token, name="api-auth-token"),
+    path("api/auth-token/", LoginView.as_view(), name="api-auth-token"),
     path("api/rebanho/", include("apps.rebanho.urls")),
     path("api/financeiro/", include("apps.financeiro.urls")),
     path("api/maquinas/", include("apps.maquinas.urls")),
