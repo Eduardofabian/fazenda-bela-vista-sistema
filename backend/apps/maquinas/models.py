@@ -28,6 +28,10 @@ class Maquina(models.Model):
         MOTO = "MOTO", "Moto"
         OUTRO = "OUTRO", "Outro"
 
+    class Status(models.TextChoices):
+        ATIVA = "ATIVA", "Ativa"
+        VENDIDA = "VENDIDA", "Vendida"
+
     nome = models.CharField(max_length=100, help_text="Identificação usada na fazenda (ex: 'MF 5285').")
     modelo = models.CharField(max_length=100, blank=True, help_text="Pra diferenciar tratores (ex: 'MF 5285', 'Komatsu D60').")
     placa = models.CharField(
@@ -36,6 +40,19 @@ class Maquina(models.Model):
         help_text="Pra diferenciar camionetes/carros quando há mais de uma unidade do mesmo tipo.",
     )
     tipo = models.CharField(max_length=15, choices=Tipo.choices)
+    status = models.CharField(
+        max_length=10,
+        choices=Status.choices,
+        default=Status.ATIVA,
+        help_text=(
+            "Atualizado automaticamente — vira Vendida quando um lançamento "
+            "de Financeiro com categoria 'Venda de máquina/veículo' aponta "
+            "pra essa máquina (ver sinal em apps.financeiro.models)."
+        ),
+    )
+    data_saida = models.DateField(
+        null=True, blank=True, help_text="Preenchido automaticamente quando a máquina é vendida."
+    )
     observacoes = models.TextField(blank=True)
 
     class Meta:

@@ -85,10 +85,16 @@ class Animal(models.Model):
         return ultimo.data if ultimo else None
 
     def filhos_events_mais_recente(self):
+        # O app do peão lança o nascimento direto no registro da MÃE
+        # (animal=vaca) porque o bezerro ainda não existe no sistema nesse
+        # momento — o cadastro dele é feito depois, no painel. Por isso o
+        # caminho principal é `animal_id=self.id`. Mantemos também
+        # `animal__mae_id=self.id` como caminho secundário, cobrindo o caso
+        # de alguém lançar o evento já no registro do bezerro (ex: lançamento
+        # manual no admin depois que o bezerro foi cadastrado).
         return (
-            EventoVida.objects.filter(
-                tipo=EventoVida.Tipo.NASCIMENTO, animal__mae_id=self.id
-            )
+            EventoVida.objects.filter(tipo=EventoVida.Tipo.NASCIMENTO)
+            .filter(models.Q(animal_id=self.id) | models.Q(animal__mae_id=self.id))
             .order_by("-data")
             .first()
         )
@@ -140,6 +146,31 @@ class EventoVida(models.Model):
 
     def __str__(self):
         return f"{self.get_tipo_display()} — {self.animal} em {self.data}"
+
+    def save(self, *args, **kwargs):
+        eh_novo = self.pk is None
+        super().save(*args, **kwargs)
+        if eh_novo and self.tipo == self.Tipo.NASCIMENTO:
+            self._fechar_ciclo_reprodutivo_da_mae()
+
+    def _fechar_ciclo_reprodutivo_da_mae(self):
+        """Quando a vaca pare (lançado pelo peão em campo ou pelo admin no
+        painel), fecha automaticamente o ciclo reprodutivo em aberto dela —
+        ela deixa de aparecer como 'atrasada'. Pega o ciclo Prenha mais
+        recente que ainda não tem parto real registrado. `animal` aqui é a
+        própria vaca (ver nota em Animal.filhos_events_mais_recente)."""
+        ciclo = (
+            CicloReprodutivo.objects.filter(
+                vaca_id=self.animal_id,
+                resultado_diagnostico=CicloReprodutivo.ResultadoDiagnostico.PRENHA,
+                data_parto_real__isnull=True,
+            )
+            .order_by("-data_cobertura")
+            .first()
+        )
+        if ciclo is not None:
+            ciclo.data_parto_real = self.data
+            ciclo.save(update_fields=["data_parto_real"])
 
 
 class CicloReprodutivo(models.Model):
@@ -250,3 +281,28 @@ class RegistroSaude(models.Model):
 
     def __str__(self):
         return f"{self.get_tipo_display()} — {self.animal} em {self.data}"
+
+
+class CotacaoMercado(models.Model):
+    """Preço de mercado do gado numa data (histórico importado da planilha
+    'Cotações'). Não tem ligação com um animal específico — é referência de
+    mercado pra apoiar decisão de venda, não dado transacional da fazenda."""
+
+    data = models.DateField(unique=True)
+    boi_vista = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    boi_prazo = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    vaca_vista = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    vaca_prazo = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    novilha_vista = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    novilha_prazo = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    bezerro_macho = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    bezerra_femea = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    tendencia = models.CharField(max_length=20, blank=True)
+
+    class Meta:
+        verbose_name = "Cotação de Mercado"
+        verbose_name_plural = "Cotações de Mercado"
+        ordering = ["-data"]
+
+    def __str__(self):
+        return f"Cotação {self.data}"

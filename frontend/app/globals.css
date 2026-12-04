@@ -1,26 +1,48 @@
 @import "tailwindcss";
 
+/* Paleta da Fazenda Bela Vista — verde-floresta/verde-pasto (identidade de
+   fazenda de gado), terra roxa de Rondônia pra destaque, vermelho-tijolo só
+   pro alerta de "vaca atrasada". Nada de zinc/emerald padrão do Tailwind. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f7f7f4;
+  --foreground: #131313;
+
+  --color-mato-900: #0f1f12;
+  --color-mato-800: #16281a;
+  --color-mato-700: #203a26;
+  --color-mato-600: #2e5233;
+  --color-grama-500: #4caf42;
+  --color-grama-600: #3f9637;
+  --color-terra-600: #9a4b2c;
+  --color-terra-700: #7d3c23;
+  --color-alerta-600: #a8352b;
+  --color-alerta-700: #8c2a21;
+  --color-papel: #ffffff;
+  --color-linha: #e6e4de;
+  --color-texto-sutil: #6b6a62;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: var(--font-public-sans);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-mato-900: var(--color-mato-900);
+  --color-mato-800: var(--color-mato-800);
+  --color-mato-700: var(--color-mato-700);
+  --color-mato-600: var(--color-mato-600);
+  --color-grama-500: var(--color-grama-500);
+  --color-grama-600: var(--color-grama-600);
+  --color-terra-600: var(--color-terra-600);
+  --color-terra-700: var(--color-terra-700);
+  --color-alerta-600: var(--color-alerta-600);
+  --color-alerta-700: var(--color-alerta-700);
+  --color-papel: var(--color-papel);
+  --color-linha: var(--color-linha);
+  --color-texto-sutil: var(--color-texto-sutil);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }

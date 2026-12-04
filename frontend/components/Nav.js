@@ -6,6 +6,7 @@ import { clearToken } from "@/lib/api";
 
 const LINKS = [
   { href: "/animais", label: "Rebanho" },
+  { href: "/reproducao", label: "Reprodução" },
   { href: "/financeiro", label: "Financeiro" },
   { href: "/maquinas", label: "Máquinas" },
   { href: "/rh", label: "Funcionários" },

@@ -1,8 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Plus, X, CalendarCheck } from "lucide-react";
 import { api } from "@/lib/api";
 import RequireAuth from "@/components/RequireAuth";
+import Button from "@/components/ui/Button";
+import Badge from "@/components/ui/Badge";
+import Card from "@/components/ui/Card";
+import Campo, { classeInput } from "@/components/ui/Campo";
 
 function RhConteudo() {
   const [funcionarios, setFuncionarios] = useState([]);
@@ -107,179 +112,172 @@ function RhConteudo() {
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-lg font-semibold text-zinc-900">Funcionários</h1>
+        <h1 className="text-lg font-semibold text-mato-800">Funcionários</h1>
         <div className="flex flex-wrap gap-2">
-          <button
+          <Button
+            variante="secundario"
+            icone={mostrarFormDia ? X : CalendarCheck}
             onClick={() => setMostrarFormDia((v) => !v)}
-            className="rounded bg-zinc-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-800"
           >
-            {mostrarFormDia ? "Cancelar" : "+ Dia trabalhado"}
-          </button>
-          <button
+            {mostrarFormDia ? "Cancelar" : "Dia trabalhado"}
+          </Button>
+          <Button
+            variante={mostrarFormFuncionario ? "fantasma" : "primario"}
+            icone={mostrarFormFuncionario ? X : Plus}
             onClick={() => setMostrarFormFuncionario((v) => !v)}
-            className="rounded bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-800"
           >
-            {mostrarFormFuncionario ? "Cancelar" : "+ Novo funcionário"}
-          </button>
+            {mostrarFormFuncionario ? "Cancelar" : "Novo funcionário"}
+          </Button>
         </div>
       </div>
 
-      {erro && <p className="mb-4 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{erro}</p>}
+      {erro && (
+        <p className="mb-4 rounded-md bg-alerta-600/10 px-3 py-2 text-sm text-alerta-700">{erro}</p>
+      )}
 
       {mostrarFormFuncionario && (
-        <form
-          onSubmit={handleCriarFuncionario}
-          className="mb-6 grid grid-cols-1 gap-3 rounded border border-zinc-200 bg-white p-4 sm:grid-cols-3"
-        >
-          <div>
-            <label className="block text-xs font-medium text-zinc-600">Nome</label>
-            <input
-              required
-              className="w-full rounded border border-zinc-300 px-2 py-1.5 text-sm"
-              value={formFuncionario.nome}
-              onChange={(e) => setFormFuncionario({ ...formFuncionario, nome: e.target.value })}
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-zinc-600">Função</label>
-            <input
-              required
-              className="w-full rounded border border-zinc-300 px-2 py-1.5 text-sm"
-              value={formFuncionario.funcao}
-              onChange={(e) => setFormFuncionario({ ...formFuncionario, funcao: e.target.value })}
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-zinc-600">Data de admissão</label>
-            <input
-              type="date"
-              required
-              className="w-full rounded border border-zinc-300 px-2 py-1.5 text-sm"
-              value={formFuncionario.data_admissao}
-              onChange={(e) =>
-                setFormFuncionario({ ...formFuncionario, data_admissao: e.target.value })
-              }
-            />
-          </div>
-          <div className="col-span-3">
-            <button
-              type="submit"
-              disabled={salvandoFuncionario}
-              className="rounded bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
-            >
-              {salvandoFuncionario ? "Salvando..." : "Salvar"}
-            </button>
-          </div>
-        </form>
+        <Card className="mb-6">
+          <form onSubmit={handleCriarFuncionario} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <Campo label="Nome">
+              <input
+                required
+                className={classeInput}
+                value={formFuncionario.nome}
+                onChange={(e) => setFormFuncionario({ ...formFuncionario, nome: e.target.value })}
+              />
+            </Campo>
+            <Campo label="Função">
+              <input
+                required
+                className={classeInput}
+                value={formFuncionario.funcao}
+                onChange={(e) => setFormFuncionario({ ...formFuncionario, funcao: e.target.value })}
+              />
+            </Campo>
+            <Campo label="Data de admissão">
+              <input
+                type="date"
+                required
+                className={classeInput}
+                value={formFuncionario.data_admissao}
+                onChange={(e) =>
+                  setFormFuncionario({ ...formFuncionario, data_admissao: e.target.value })
+                }
+              />
+            </Campo>
+            <div className="sm:col-span-3">
+              <Button variante="primario" type="submit" disabled={salvandoFuncionario}>
+                {salvandoFuncionario ? "Salvando..." : "Salvar"}
+              </Button>
+            </div>
+          </form>
+        </Card>
       )}
 
       {mostrarFormDia && (
-        <form
-          onSubmit={handleCriarDia}
-          className="mb-6 grid grid-cols-1 gap-3 rounded border border-zinc-200 bg-white p-4 sm:grid-cols-3"
-        >
-          {erroDia && (
-            <p className="col-span-3 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{erroDia}</p>
-          )}
-          <div>
-            <label className="block text-xs font-medium text-zinc-600">Funcionário</label>
-            <select
-              required
-              className="w-full rounded border border-zinc-300 px-2 py-1.5 text-sm"
-              value={formDia.funcionario}
-              onChange={(e) => setFormDia({ ...formDia, funcionario: e.target.value })}
-            >
-              <option value="">—</option>
-              {funcionarios.map((f) => (
-                <option key={f.id} value={f.id}>{f.nome}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-zinc-600">Data</label>
-            <input
-              type="date"
-              required
-              className="w-full rounded border border-zinc-300 px-2 py-1.5 text-sm"
-              value={formDia.data}
-              onChange={(e) => setFormDia({ ...formDia, data: e.target.value })}
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-zinc-600">Trabalhou?</label>
-            <select
-              className="w-full rounded border border-zinc-300 px-2 py-1.5 text-sm"
-              value={formDia.trabalhou ? "sim" : "nao"}
-              onChange={(e) => setFormDia({ ...formDia, trabalhou: e.target.value === "sim" })}
-            >
-              <option value="sim">Sim</option>
-              <option value="nao">Não (faltou)</option>
-            </select>
-          </div>
-          <div className="col-span-3">
-            <button
-              type="submit"
-              disabled={salvandoDia}
-              className="rounded bg-zinc-800 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-900 disabled:opacity-50"
-            >
-              {salvandoDia ? "Salvando..." : "Salvar"}
-            </button>
-          </div>
-        </form>
+        <Card className="mb-6">
+          <form onSubmit={handleCriarDia} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {erroDia && (
+              <p className="sm:col-span-3 rounded-md bg-alerta-600/10 px-3 py-2 text-sm text-alerta-700">
+                {erroDia}
+              </p>
+            )}
+            <Campo label="Funcionário">
+              <select
+                required
+                className={classeInput}
+                value={formDia.funcionario}
+                onChange={(e) => setFormDia({ ...formDia, funcionario: e.target.value })}
+              >
+                <option value="">—</option>
+                {funcionarios.map((f) => (
+                  <option key={f.id} value={f.id}>{f.nome}</option>
+                ))}
+              </select>
+            </Campo>
+            <Campo label="Data">
+              <input
+                type="date"
+                required
+                className={classeInput}
+                value={formDia.data}
+                onChange={(e) => setFormDia({ ...formDia, data: e.target.value })}
+              />
+            </Campo>
+            <Campo label="Trabalhou?">
+              <select
+                className={classeInput}
+                value={formDia.trabalhou ? "sim" : "nao"}
+                onChange={(e) => setFormDia({ ...formDia, trabalhou: e.target.value === "sim" })}
+              >
+                <option value="sim">Sim</option>
+                <option value="nao">Não (faltou)</option>
+              </select>
+            </Campo>
+            <div className="sm:col-span-3">
+              <Button variante="primario" type="submit" disabled={salvandoDia}>
+                {salvandoDia ? "Salvando..." : "Salvar"}
+              </Button>
+            </div>
+          </form>
+        </Card>
       )}
 
       {carregando ? (
-        <p className="text-sm text-zinc-500">Carregando...</p>
+        <p className="text-sm text-texto-sutil">Carregando...</p>
       ) : (
         <>
-          <h2 className="mb-2 text-sm font-semibold text-zinc-900">Funcionários cadastrados</h2>
+          <h2 className="mb-2 text-sm font-semibold text-mato-800">Funcionários cadastrados</h2>
 
           {/* Celular: cartões. */}
           <div className="mb-8 space-y-2 sm:hidden">
             {funcionarios.map((f) => (
-              <div key={f.id} className="rounded border border-zinc-200 bg-white p-3 text-sm">
-                <div className="font-medium text-zinc-900">{f.nome}</div>
-                <div className="mt-0.5 text-xs text-zinc-500">
-                  {f.funcao} — desde {f.data_admissao}
+              <Card key={f.id}>
+                <div className="font-medium text-mato-800">{f.nome}</div>
+                <div className="mt-0.5 text-xs text-texto-sutil">
+                  {f.funcao}
+                  {f.data_admissao ? ` — desde ${f.data_admissao}` : ""}
                 </div>
-              </div>
+              </Card>
             ))}
             {funcionarios.length === 0 && (
-              <p className="text-sm text-zinc-500">Nenhum funcionário cadastrado.</p>
+              <p className="text-sm text-texto-sutil">Nenhum funcionário cadastrado.</p>
             )}
           </div>
 
           {/* Telas maiores: tabela. */}
-          <div className="mb-8 hidden overflow-x-auto sm:block">
+          <Card className="mb-8 hidden overflow-x-auto p-0 sm:block">
             <table className="w-full min-w-[400px] border-collapse text-sm">
               <thead>
-                <tr className="border-b border-zinc-200 text-left text-zinc-500">
-                  <th className="py-2 pr-4">Nome</th>
-                  <th className="py-2 pr-4">Função</th>
-                  <th className="py-2 pr-4">Admissão</th>
+                <tr className="border-b border-linha bg-mato-900/[0.03] text-left text-texto-sutil">
+                  <th className="px-4 py-2.5 font-medium">Nome</th>
+                  <th className="px-4 py-2.5 font-medium">Função</th>
+                  <th className="px-4 py-2.5 font-medium">Admissão</th>
                 </tr>
               </thead>
               <tbody>
                 {funcionarios.map((f) => (
-                  <tr key={f.id} className="border-b border-zinc-100">
-                    <td className="py-2 pr-4">{f.nome}</td>
-                    <td className="py-2 pr-4">{f.funcao}</td>
-                    <td className="py-2 pr-4">{f.data_admissao}</td>
+                  <tr key={f.id} className="border-b border-linha last:border-0">
+                    <td className="px-4 py-2.5 font-medium text-mato-800">{f.nome}</td>
+                    <td className="px-4 py-2.5">{f.funcao}</td>
+                    <td className="px-4 py-2.5">{f.data_admissao || "—"}</td>
                   </tr>
                 ))}
                 {funcionarios.length === 0 && (
                   <tr>
-                    <td colSpan={3} className="py-2 text-zinc-500">Nenhum funcionário cadastrado.</td>
+                    <td colSpan={3} className="px-4 py-6 text-center text-texto-sutil">
+                      Nenhum funcionário cadastrado.
+                    </td>
                   </tr>
                 )}
               </tbody>
             </table>
-          </div>
+          </Card>
 
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-zinc-900">Dias trabalhados</h2>
+            <h2 className="text-sm font-semibold text-mato-800">Dias trabalhados</h2>
             <select
-              className="rounded border border-zinc-300 px-2 py-1.5 text-sm"
+              className={classeInput + " w-auto"}
               value={filtroFuncionario}
               onChange={(e) => setFiltroFuncionario(e.target.value)}
             >
@@ -292,52 +290,53 @@ function RhConteudo() {
           {/* Celular: cartões. */}
           <div className="space-y-2 sm:hidden">
             {dias.map((d) => (
-              <div
-                key={d.id}
-                className="flex items-baseline justify-between rounded border border-zinc-200 bg-white p-3 text-sm"
-              >
+              <Card key={d.id} className="flex items-baseline justify-between">
                 <div>
-                  <div className="font-medium text-zinc-900">{nomeFuncionario(d.funcionario)}</div>
-                  <div className="text-xs text-zinc-500">{d.data}</div>
+                  <div className="font-medium text-mato-800">{nomeFuncionario(d.funcionario)}</div>
+                  <div className="text-xs text-texto-sutil">{d.data}</div>
                 </div>
-                <span
-                  className={d.trabalhou ? "text-sm text-emerald-700" : "text-sm text-red-700"}
-                >
+                <Badge tom={d.trabalhou ? "sucesso" : "atencao"}>
                   {d.trabalhou ? "Trabalhou" : "Faltou"}
-                </span>
-              </div>
+                </Badge>
+              </Card>
             ))}
             {dias.length === 0 && (
-              <p className="text-sm text-zinc-500">Nenhum dia registrado.</p>
+              <p className="text-sm text-texto-sutil">Nenhum dia registrado.</p>
             )}
           </div>
 
           {/* Telas maiores: tabela. */}
-          <div className="hidden overflow-x-auto sm:block">
+          <Card className="hidden overflow-x-auto p-0 sm:block">
             <table className="w-full min-w-[400px] border-collapse text-sm">
               <thead>
-                <tr className="border-b border-zinc-200 text-left text-zinc-500">
-                  <th className="py-2 pr-4">Funcionário</th>
-                  <th className="py-2 pr-4">Data</th>
-                  <th className="py-2 pr-4">Status</th>
+                <tr className="border-b border-linha bg-mato-900/[0.03] text-left text-texto-sutil">
+                  <th className="px-4 py-2.5 font-medium">Funcionário</th>
+                  <th className="px-4 py-2.5 font-medium">Data</th>
+                  <th className="px-4 py-2.5 font-medium">Status</th>
                 </tr>
               </thead>
               <tbody>
                 {dias.map((d) => (
-                  <tr key={d.id} className="border-b border-zinc-100">
-                    <td className="py-2 pr-4">{nomeFuncionario(d.funcionario)}</td>
-                    <td className="py-2 pr-4">{d.data}</td>
-                    <td className="py-2 pr-4">{d.trabalhou ? "Trabalhou" : "Faltou"}</td>
+                  <tr key={d.id} className="border-b border-linha last:border-0">
+                    <td className="px-4 py-2.5">{nomeFuncionario(d.funcionario)}</td>
+                    <td className="px-4 py-2.5">{d.data}</td>
+                    <td className="px-4 py-2.5">
+                      <Badge tom={d.trabalhou ? "sucesso" : "atencao"}>
+                        {d.trabalhou ? "Trabalhou" : "Faltou"}
+                      </Badge>
+                    </td>
                   </tr>
                 ))}
                 {dias.length === 0 && (
                   <tr>
-                    <td colSpan={3} className="py-2 text-zinc-500">Nenhum dia registrado.</td>
+                    <td colSpan={3} className="px-4 py-6 text-center text-texto-sutil">
+                      Nenhum dia registrado.
+                    </td>
                   </tr>
                 )}
               </tbody>
             </table>
-          </div>
+          </Card>
         </>
       )}
     </div>

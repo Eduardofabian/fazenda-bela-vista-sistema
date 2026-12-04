@@ -1,0 +1,47 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "docker",
+      "type": "shell",
+      "command": "${workspaceFolder}/iniciar-docker.ps1",
+      "isBackground": true,
+      "presentation": {
+        "panel": "dedicated",
+        "group": "dev",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "painel",
+      "type": "shell",
+      "command": "${workspaceFolder}/iniciar-frontend.ps1",
+      "isBackground": true,
+      "presentation": {
+        "panel": "dedicated",
+        "group": "dev",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "app_peao",
+      "type": "shell",
+      "command": "${workspaceFolder}/iniciar-app-peao.ps1",
+      "isBackground": true,
+      "presentation": {
+        "panel": "dedicated",
+        "group": "dev",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Iniciar tudo",
+      "dependsOn": ["docker", "painel", "app_peao"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    }
+  ]
+}

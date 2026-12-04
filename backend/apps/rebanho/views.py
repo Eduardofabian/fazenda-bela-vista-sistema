@@ -2,10 +2,11 @@ from django.utils import timezone
 from rest_framework import status, viewsets
 from rest_framework.response import Response
 
-from .models import Animal, CicloReprodutivo, EventoVida, RegistroSaude
+from .models import Animal, CicloReprodutivo, CotacaoMercado, EventoVida, RegistroSaude
 from .serializers import (
     AnimalSerializer,
     CicloReprodutivoSerializer,
+    CotacaoMercadoSerializer,
     EventoVidaSerializer,
     RegistroSaudeSerializer,
 )
@@ -28,6 +29,13 @@ class EventoVidaViewSet(viewsets.ModelViewSet):
     queryset = EventoVida.objects.select_related("animal", "criado_por").all()
     serializer_class = EventoVidaSerializer
 
+    def get_queryset(self):
+        qs = super().get_queryset()
+        tipo = self.request.query_params.get("tipo")
+        if tipo:
+            qs = qs.filter(tipo=tipo)
+        return qs
+
     def create(self, request, *args, **kwargs):
         uuid_origem = request.data.get("uuid_origem")
         if uuid_origem:
@@ -49,3 +57,8 @@ class CicloReprodutivoViewSet(viewsets.ModelViewSet):
 class RegistroSaudeViewSet(viewsets.ModelViewSet):
     queryset = RegistroSaude.objects.select_related("animal").all()
     serializer_class = RegistroSaudeSerializer
+
+
+class CotacaoMercadoViewSet(viewsets.ModelViewSet):
+    queryset = CotacaoMercado.objects.all()
+    serializer_class = CotacaoMercadoSerializer

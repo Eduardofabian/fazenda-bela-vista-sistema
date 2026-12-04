@@ -28,8 +28,8 @@ export default function CampoValor({ value, onChange, required, className }) {
   }
 
   return (
-    <div className="flex items-center gap-1 rounded border border-zinc-300 px-2">
-      <span className="text-sm text-zinc-500">R$</span>
+    <div className="flex items-center gap-1 rounded-md border border-linha px-2.5 focus-within:border-mato-600">
+      <span className="text-sm text-texto-sutil">R$</span>
       <input
         type="text"
         inputMode="numeric"

@@ -9,7 +9,12 @@ from django.db import models
 class Funcionario(models.Model):
     nome = models.CharField(max_length=150)
     funcao = models.CharField(max_length=100)
-    data_admissao = models.DateField()
+    data_admissao = models.DateField(
+        null=True,
+        blank=True,
+        help_text="Em branco quando a data real não é conhecida (ex: funcionário antigo migrado da planilha).",
+    )
+    observacoes = models.TextField(blank=True)
 
     class Meta:
         verbose_name = "Funcionário"

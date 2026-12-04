@@ -10,8 +10,8 @@ class PecaInline(admin.TabularInline):
 
 @admin.register(Maquina)
 class MaquinaAdmin(admin.ModelAdmin):
-    list_display = ("nome", "modelo", "placa", "tipo")
-    list_filter = ("tipo",)
+    list_display = ("nome", "modelo", "placa", "tipo", "status", "data_saida")
+    list_filter = ("tipo", "status")
     search_fields = ("nome", "modelo", "placa")
     inlines = [PecaInline]
 

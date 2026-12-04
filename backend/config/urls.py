@@ -15,12 +15,24 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
+from django.http import JsonResponse
 from django.urls import include, path
 from rest_framework.authtoken.views import obtain_auth_token
 
+
+def health(request):
+    """Endpoint bem barato (sem auth, sem banco) pro app do peão confirmar
+    que o backend está de pé antes de tentar sincronizar de verdade — só
+    ter sinal de rede não quer dizer que o servidor responde."""
+    return JsonResponse({"ok": True})
+
+
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("api/health/", health, name="api-health"),
     # Login da API: POST {"username", "password"} -> {"token": "..."}.
     # O app do peão loga uma vez e guarda esse token pras próximas chamadas.
     path("api/auth-token/", obtain_auth_token, name="api-auth-token"),
@@ -30,3 +42,8 @@ urlpatterns = [
     path("api/rh/", include("apps.rh.urls")),
     path("api/obras/", include("apps.obras.urls")),
 ]
+
+if settings.DEBUG:
+    # Em produção o Caddy serve /media/ direto do volume compartilhado
+    # (ver Caddyfile) — isto aqui é só pra dev local sem Docker.
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

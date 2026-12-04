@@ -7,3 +7,18 @@ venv/
 db.sqlite3
 /backend/staticfiles/
 /backend/media/
+
+# Flutter (app_peao)
+app_peao/build/
+app_peao/.dart_tool/
+app_peao/.flutter-plugins
+app_peao/.flutter-plugins-dependencies
+app_peao/.packages
+app_peao/android/.gradle/
+app_peao/android/app/.cxx/
+app_peao/android/local.properties
+app_peao/ios/Flutter/.last_build_id
+
+# Node
+node_modules/
+frontend/.next/

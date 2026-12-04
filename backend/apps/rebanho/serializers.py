@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Animal, CicloReprodutivo, EventoVida, RegistroSaude
+from .models import Animal, CicloReprodutivo, CotacaoMercado, EventoVida, RegistroSaude
 
 
 class AnimalSerializer(serializers.ModelSerializer):
@@ -31,4 +31,10 @@ class CicloReprodutivoSerializer(serializers.ModelSerializer):
 class RegistroSaudeSerializer(serializers.ModelSerializer):
     class Meta:
         model = RegistroSaude
+        fields = "__all__"
+
+
+class CotacaoMercadoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CotacaoMercado
         fields = "__all__"

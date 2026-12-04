@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getToken } from "@/lib/api";
-import Nav from "./Nav";
+import Sidebar from "./Sidebar";
+import TabBarMobile from "./TabBarMobile";
 
 // Guarda simples de autenticação pras páginas do painel (tudo menos /login).
 // Não é segurança de verdade (token no localStorage, checagem só no client) —
@@ -24,13 +25,15 @@ export default function RequireAuth({ children }) {
   if (!verificado) return null;
 
   return (
-    <>
-      <Nav />
-      {/* min-w-0 é o que impede o <main> de crescer pra caber as tabelas
-          largas — <body> é flex-col (ver layout.js) e, por padrão, um item
-          flex tem min-width:auto (baseado no conteúdo), não 0. Sem isso, o
-          overflow-x-auto das tabelas não tem efeito nenhum no celular. */}
-      <main className="mx-auto w-full min-w-0 max-w-5xl p-4 sm:p-6">{children}</main>
-    </>
+    // Mobile: faixa com o nome no topo + barra de navegação fixa embaixo
+    // (TabBarMobile). Desktop: sidebar fixa à esquerda com tudo junto.
+    // pb-20 no <main> dá espaço pra barra fixa não cobrir o fim do conteúdo.
+    // min-w-0 no <main> evita que ele cresça pra caber tabelas largas — por
+    // padrão um item flex tem min-width:auto (baseado no conteúdo), não 0.
+    <div className="flex min-h-screen flex-col sm:flex-row">
+      <Sidebar />
+      <main className="mx-auto w-full min-w-0 max-w-5xl p-4 pb-20 sm:p-6">{children}</main>
+      <TabBarMobile />
+    </div>
   );
 }
