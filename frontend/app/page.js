@@ -7,9 +7,14 @@ import RequireAuth from "@/components/RequireAuth";
 import StatTile from "@/components/ui/StatTile";
 import Card from "@/components/ui/Card";
 import Badge from "@/components/ui/Badge";
+import WidgetTempo from "@/components/WidgetTempo";
 
 function hojeISO() {
   return new Date().toISOString().slice(0, 10);
+}
+
+function formatarMoeda(valor) {
+  return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
 const PERIODOS_GASTO = [
@@ -85,6 +90,25 @@ function DashboardConteudo() {
     geral: "Gasto total lançado",
   }[periodoGasto];
 
+  // "Resultado financeiro do ano" — inspirado no painel do ortuagro
+  // (Receita bruta / Despesas / Resultado líquido / Margem), mas só com o
+  // que já existe hoje: soma de Lancamento por tipo no ano corrente. Não dá
+  // pra fazer o "Resultado do ciclo" completo deles (custo do gado vendido,
+  // patrimônio em rebanho) sem a TAREFA03 — ver docs/tarefas.
+  const resultadoAno = useMemo(() => {
+    const anoAtual = hojeISO().slice(0, 4);
+    const doAno = lancamentos.filter((l) => (l.data || "").startsWith(anoAtual));
+    const receita = doAno
+      .filter((l) => l.tipo === "RECEITA")
+      .reduce((soma, l) => soma + Number(l.valor || 0), 0);
+    const despesa = doAno
+      .filter((l) => l.tipo === "DESPESA")
+      .reduce((soma, l) => soma + Number(l.valor || 0), 0);
+    const liquido = receita - despesa;
+    const margem = receita > 0 ? (liquido / receita) * 100 : 0;
+    return { receita, despesa, liquido, margem };
+  }, [lancamentos]);
+
   if (carregando) {
     return <p className="text-sm text-texto-sutil">Carregando...</p>;
   }
@@ -130,6 +154,46 @@ function DashboardConteudo() {
             ))}
           </div>
         </div>
+      </div>
+
+      <h2 className="mt-8 mb-3 text-sm font-semibold text-mato-800">Resultado do ano e tempo</h2>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Card>
+          <a href="/financeiro" className="mb-3 block text-sm font-medium text-mato-800 hover:underline">
+            Resultado financeiro de {hojeISO().slice(0, 4)}
+          </a>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <div className="text-lg font-semibold tabular-nums text-mato-700">
+                {formatarMoeda(resultadoAno.receita)}
+              </div>
+              <div className="text-xs text-texto-sutil">Receita bruta</div>
+            </div>
+            <div>
+              <div className="text-lg font-semibold tabular-nums text-alerta-600">
+                {formatarMoeda(resultadoAno.despesa)}
+              </div>
+              <div className="text-xs text-texto-sutil">Despesas</div>
+            </div>
+            <div>
+              <div
+                className={`text-lg font-semibold tabular-nums ${
+                  resultadoAno.liquido >= 0 ? "text-mato-700" : "text-alerta-600"
+                }`}
+              >
+                {formatarMoeda(resultadoAno.liquido)}
+              </div>
+              <div className="text-xs text-texto-sutil">Resultado líquido</div>
+            </div>
+            <div>
+              <div className="text-lg font-semibold tabular-nums text-terra-700">
+                {resultadoAno.margem.toFixed(1)}%
+              </div>
+              <div className="text-xs text-texto-sutil">Margem</div>
+            </div>
+          </div>
+        </Card>
+        <WidgetTempo />
       </div>
 
       <h2 className="mt-8 mb-3 text-sm font-semibold text-mato-800">Atenção</h2>
