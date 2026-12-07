@@ -1,6 +1,15 @@
 {$DOMAIN} {
 	# Painel Next.js e API Django na mesma origem — evita CORS em produção
 	# e dá HTTPS automático (Let's Encrypt) sem configurar nada manualmente.
+	#
+	# encode gzip: sem isso o Caddy manda a resposta crua. JSON comprime bem
+	# (80-90% menor) e isso importa mais ainda num link de alta latência
+	# (servidor em Helsinki, fazenda em Rondônia) — cada payload grande
+	# (ex: /api/rebanho/animais/, 167kB) levava várias idas-e-voltas da rede
+	# só pra transferir, antes mesmo de qualquer processamento. Confirmado em
+	# 07/12: sem compressão, 167kB levavam ~970ms na rede.
+	encode gzip
+
 	@api path /api/* /admin/* /static/*
 	handle @api {
 		reverse_proxy backend:8000
