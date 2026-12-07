@@ -80,7 +80,16 @@ class Animal(models.Model):
     def data_ultimo_parto(self):
         """Data do nascimento mais recente em que este animal aparece como mãe.
         Método 1 de detectar vaca atrasada: não depende de ter lançado cobertura/
-        IATF nenhuma, só dos partos reais já registrados (EventoVida tipo Nascimento)."""
+        IATF nenhuma, só dos partos reais já registrados (EventoVida tipo Nascimento).
+
+        Se o queryset já veio anotado com `_data_ultimo_parto_anotada`
+        (ver AnimalViewSet.get_queryset), usa o valor pronto em vez de
+        disparar uma query por animal. Sem isso, listar /api/rebanho/animais/
+        com o rebanho real (349+ animais) fazia 350 queries no banco —
+        confirmado em produção em 07/12 (0.42s só pra serializar, sem contar
+        rede: isso era a causa da lentidão reportada no site)."""
+        if hasattr(self, "_data_ultimo_parto_anotada"):
+            return self._data_ultimo_parto_anotada
         ultimo = self.filhos_events_mais_recente()
         return ultimo.data if ultimo else None
 

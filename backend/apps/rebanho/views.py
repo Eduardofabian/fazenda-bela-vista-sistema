@@ -1,3 +1,4 @@
+from django.db.models import OuterRef, Q, Subquery
 from django.utils import timezone
 from rest_framework import status, viewsets
 from rest_framework.response import Response
@@ -13,8 +14,21 @@ from .serializers import (
 
 
 class AnimalViewSet(viewsets.ModelViewSet):
-    queryset = Animal.objects.all()
     serializer_class = AnimalSerializer
+
+    def get_queryset(self):
+        # Anota a data do último parto numa única query (subquery correlacionada)
+        # em vez de deixar `Animal.data_ultimo_parto` consultar o banco uma vez
+        # por animal — com os 349 animais reais da fazenda isso era 350 queries
+        # pra listar o rebanho (confirmado em produção em 07/12, 0.42s só na
+        # serialização). Mesma condição Q usada em `filhos_events_mais_recente`.
+        ultimo_parto_sq = (
+            EventoVida.objects.filter(tipo=EventoVida.Tipo.NASCIMENTO)
+            .filter(Q(animal_id=OuterRef("pk")) | Q(animal__mae_id=OuterRef("pk")))
+            .order_by("-data")
+            .values("data")[:1]
+        )
+        return Animal.objects.annotate(_data_ultimo_parto_anotada=Subquery(ultimo_parto_sq))
 
 
 class EventoVidaViewSet(viewsets.ModelViewSet):
