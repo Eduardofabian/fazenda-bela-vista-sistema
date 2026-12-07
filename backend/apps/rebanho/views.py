@@ -14,6 +14,11 @@ from .serializers import (
 
 
 class AnimalViewSet(viewsets.ModelViewSet):
+    # Mantido mesmo com get_queryset() abaixo: o DefaultRouter usa esse
+    # atributo de classe só pra inferir o nome da rota (basename) ao montar
+    # urlpatterns — sem ele, o import de config/urls.py quebra e derruba o
+    # site inteiro (foi exatamente o que aconteceu em produção em 07/12).
+    queryset = Animal.objects.all()
     serializer_class = AnimalSerializer
 
     def get_queryset(self):
